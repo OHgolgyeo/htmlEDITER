@@ -32,16 +32,24 @@
     --label-bg: #1b1e24;
     --label-text: #f2f3f6;
     --shadow: rgba(20, 24, 34, 0.14);
+    --menu-bg: #ffffff;
+    /* 라이트 모드는 브라우저 기본 스크롤바에 가까운 무채색 그대로 둔다(다크 모드만 흰색이라
+       튀는 문제였음). */
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: #c1c1c5;
+    --scrollbar-thumb-hover: #a6a9b0;
   }
   html[data-theme="dark"] {
+    /* 완전히 까만색 대신 은은한 회색~어두운 회색 톤으로 (너무 새까매서 보기 힘들다는
+       피드백을 반영) */
     --accent: #4f7cff;
     --accent-fill: rgba(79, 124, 255, 0.14);
-    --bg: #0f1115;
-    --panel: #1a1d24;
-    --panel-2: #171a20;
+    --bg: #1c1e22;
+    --panel: #292b31;
+    --panel-2: #232529;
     --text: #e7e9ee;
     --muted: #9aa1ad;
-    --border: #2a2e37;
+    --border: #3c3f47;
     --ok: #7ee787;
     --ok-fill: rgba(126, 231, 135, 0.12);
     --warn: #ffd479;
@@ -50,17 +58,35 @@
     --editor-fill: rgba(255, 180, 84, 0.14);
     --danger: #ff6b6b;
     --danger-fill: rgba(255, 107, 107, 0.12);
-    --code-bg: #12141a;
-    --code-text: #d6dce6;
-    --input-bg: #0f1218;
-    --btn-bg: #22252d;
-    --btn-hover-border: #3a3f4b;
+    --code-bg: #34373f;
+    --code-text: #e7e9ee;
+    --input-bg: #1c1e22;
+    /* 편집모드/스타일 패널 같은 토글 버튼이 배경(--panel)과 거의 구분이 안 됐던 문제라
+       패널보다 확실히 밝게 올린다. */
+    --btn-bg: #3a3e47;
+    --btn-hover-border: #4c515c;
     --tag-color: #7fb1ff;
-    --label-bg: #101216;
+    --label-bg: #26282e;
     --label-text: #e7e9ee;
-    --shadow: rgba(0, 0, 0, 0.4);
+    --shadow: rgba(0, 0, 0, 0.35);
+    --scrollbar-track: var(--code-bg);
+    --scrollbar-thumb: var(--text);
+    --scrollbar-thumb-hover: var(--accent);
+    /* 메뉴를 열면 나오는 드롭다운 창은 편집 영역(--code-bg)보다 한 단계 더 밝게 띄워서
+       "떠 있는 패널"처럼 보이게 한다. */
+    --menu-bg: #454951;
   }
   * { box-sizing: border-box; }
+  /* 다크 모드의 브라우저 기본(흰색) 스크롤바가 어두운 배경과 겉돌아서 편집 영역 배경/글자
+     색에 맞춰 통일한다. 라이트 모드는 원래도 무채색 계열이라 튀지 않으므로 거의 그대로 둔다. */
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+  *::-webkit-scrollbar { width: 12px; height: 12px; }
+  *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb); border-radius: 7px; border: 3px solid var(--scrollbar-track);
+  }
+  *::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+  *::-webkit-scrollbar-corner { background: var(--scrollbar-track); }
   html, body {
     margin: 0; height: 100%;
     background: var(--bg); color: var(--text);
@@ -93,7 +119,7 @@
   .menu-icon-btn:hover { border-color: var(--btn-hover-border); }
   .menu-dropdown {
     position: absolute; top: calc(100% + 6px); left: 0; min-width: 220px;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    background: var(--menu-bg); border: 1px solid var(--border); border-radius: 10px;
     box-shadow: 0 10px 28px var(--shadow); padding: 5px; z-index: 40;
   }
   .menu-dropdown[hidden] { display: none; }
@@ -230,6 +256,28 @@
   .menu-radio-row:hover { background: var(--btn-bg); border-color: var(--btn-hover-border); }
   .menu-radio-row:has(input:checked) { background: var(--accent-fill); border-color: var(--accent); color: var(--accent); }
   .menu-radio-row input[type="radio"] { accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+  /* 저장 옵션 설명을 브라우저 기본 title 툴팁(테마와 무관하게 항상 같은 모습) 대신, 살짝
+     반투명한 플로팅 카드로 직접 그린다 -- 라이트/다크 모드 색이 자동으로 맞춰진다. */
+  [data-tooltip] { position: relative; }
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute; left: calc(100% + 10px); top: 50%;
+    width: max-content; max-width: 220px;
+    padding: 8px 11px; border-radius: 9px;
+    background: color-mix(in srgb, var(--menu-bg) 82%, transparent);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 11.5px; font-weight: 500; line-height: 1.45; text-align: left;
+    white-space: normal;
+    box-shadow: 0 10px 26px var(--shadow);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; z-index: 70;
+    transform: translateY(-50%) translateX(-4px);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  [data-tooltip]:hover::after, [data-tooltip]:focus-within::after {
+    opacity: 1; transform: translateY(-50%) translateX(0);
+  }
 
   /* ---------- 탭 에디터 ---------- */
   #tab-strip {
@@ -507,9 +555,9 @@
           </div>
           <div class="menu-open-multi-row">
             <span class="menu-open-multi-label">CSS</span>
-            <button class="menu-open-pick-btn" id="pick-css-btn" type="button">파일 선택</button>
+            <button class="menu-open-pick-btn" id="pick-css-btn" type="button" title="여러 개를 한 번에 골라도 됩니다(이어붙여서 담깁니다)">파일 선택</button>
             <span class="menu-open-picked-name" id="picked-css-name">선택 안 됨</span>
-            <input type="file" id="upload-input-multi-css" accept=".css" hidden>
+            <input type="file" id="upload-input-multi-css" accept=".css" multiple hidden>
           </div>
           <div class="menu-open-multi-row">
             <span class="menu-open-multi-label">JS</span>
@@ -527,15 +575,15 @@
       <div id="menu-save-dropdown" class="menu-dropdown" hidden>
         <div class="menu-dropdown-label">저장 설정</div>
         <div class="menu-settings-col" id="save-mode-group">
-          <label class="menu-radio-row" title="현재 작성된 문서 그대로 저장.">
+          <label class="menu-radio-row" tabindex="0" data-tooltip="현재 작성된 문서 그대로 저장.">
             <input type="radio" name="save-mode" id="save-mode-original" value="original">
             <span>원본 유지</span>
           </label>
-          <label class="menu-radio-row" title="가벼운 주석 정리.">
+          <label class="menu-radio-row" tabindex="0" data-tooltip="가벼운 주석 정리.">
             <input type="radio" name="save-mode" id="save-mode-minify" value="minify">
             <span>기본 압축</span>
           </label>
-          <label class="menu-radio-row" title="티스토리에 업로드를 위한 용량 압축(숨긴 메시지, 빈 flyout 등 노출되지 않는 요소만 삭제, 인라인 style은 유지). 과도하게 긴 로그는 업로드가 안 될 수 있음.">
+          <label class="menu-radio-row" tabindex="0" data-tooltip="티스토리에 업로드를 위한 용량 압축(숨긴 메시지, 빈 flyout 등 노출되지 않는 요소만 삭제, 인라인 style은 유지). 과도하게 긴 로그는 업로드가 안 될 수 있음.">
             <input type="radio" name="save-mode" id="save-mode-roll20" value="roll20">
             <span>Roll20 로그</span>
           </label>
@@ -577,7 +625,7 @@
       <span class="dot"></span><span id="style-mode-label">스타일 패널</span>
     </button>
     <span class="hint">
-      <kbd>Alt</kbd>+<kbd>I</kbd> 편집모드 · <b>스타일 패널</b>을 켜야 클릭 시 편집창이 나타남 · <b>전체보기</b>에 입력하면 body/CSS/JS로 자동 분리 · <b>body 탭</b>에 마우스만 올려도 미리보기 위치 확인
+      <kbd>Alt</kbd>+<kbd>I</kbd> 편집모드 · <b>스타일 패널</b>을 켜야 클릭 시 편집창이 나타남 · <b>전체보기</b>에 입력하면 BODY/CSS/JS로 자동 분리 · <b>BODY 탭</b>에 마우스만 올려도 미리보기 위치 확인
     </span>
     <span id="stats">요소 수: <b id="node-count">0</b></span>
   </div>
@@ -587,7 +635,7 @@
     <div class="col col-editors">
       <div id="tab-strip">
         <button class="tab-btn active" data-tab="full" type="button">전체보기</button>
-        <button class="tab-btn" data-tab="html" type="button">body</button>
+        <button class="tab-btn" data-tab="html" type="button">BODY</button>
         <button class="tab-btn" data-tab="css" type="button">CSS</button>
         <button class="tab-btn" data-tab="js" type="button">JS</button>
         <button id="find-open-btn" class="find-open-btn" type="button" title="찾기/바꾸기 (Ctrl+F / Ctrl+H)">🔍</button>
@@ -795,21 +843,21 @@
   // "html+css+js 동시 열기" 안쪽에서, html·css·js를 한 번에 고르는 운영체제 창 하나 대신
   // 각각 따로 "파일 선택"을 눌러 고르게 한다 -- 세 파일이 한 폴더에 다 같이 있지 않은
   // 사람도 있기 때문에, 파일마다 원하는 위치에서 따로따로 골라 담을 수 있게 하기 위함.
-  let pendingMultiPick = { html: null, css: null, js: null };
+  let pendingMultiPick = { html: null, css: [], js: null };
   function updateMultiApplyState() {
-    openMultiApplyBtn.disabled = !(pendingMultiPick.html || pendingMultiPick.css || pendingMultiPick.js);
+    openMultiApplyBtn.disabled = !(pendingMultiPick.html || pendingMultiPick.css.length || pendingMultiPick.js);
   }
   function resetMultiPickPanel() {
-    pendingMultiPick = { html: null, css: null, js: null };
-    [
-      [pickedHtmlName, uploadInputMultiHtml],
-      [pickedCssName, uploadInputMultiCss],
-      [pickedJsName, uploadInputMultiJs],
-    ].forEach(([nameEl, inputEl]) => {
-      nameEl.textContent = "선택 안 됨";
-      nameEl.classList.remove("has-file");
-      inputEl.value = "";
-    });
+    pendingMultiPick = { html: null, css: [], js: null };
+    pickedHtmlName.textContent = "선택 안 됨";
+    pickedHtmlName.classList.remove("has-file");
+    uploadInputMultiHtml.value = "";
+    pickedCssName.textContent = "선택 안 됨";
+    pickedCssName.classList.remove("has-file");
+    uploadInputMultiCss.value = "";
+    pickedJsName.textContent = "선택 안 됨";
+    pickedJsName.classList.remove("has-file");
+    uploadInputMultiJs.value = "";
     updateMultiApplyState();
   }
   function setMultiPanelOpen(next) {
@@ -848,10 +896,20 @@
     updateMultiApplyState();
   });
   uploadInputMultiCss.addEventListener("change", (e) => {
-    const f = e.target.files && e.target.files[0];
-    pendingMultiPick.css = f || null;
-    pickedCssName.textContent = f ? f.name : "선택 안 됨";
-    pickedCssName.classList.toggle("has-file", !!f);
+    // css는 reset.css + style.css처럼 여러 개로 나눠 관리하는 경우가 흔해서, 여기서만 여러
+    // 개를 한 번에 고를 수 있게 했다(input에 multiple 속성). 고른 순서대로 이어붙여진다.
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    pendingMultiPick.css = files;
+    if (!files.length) {
+      pickedCssName.textContent = "선택 안 됨";
+      pickedCssName.classList.remove("has-file");
+    } else if (files.length === 1) {
+      pickedCssName.textContent = files[0].name;
+      pickedCssName.classList.add("has-file");
+    } else {
+      pickedCssName.textContent = `${files[0].name} 외 ${files.length - 1}개`;
+      pickedCssName.classList.add("has-file");
+    }
     updateMultiApplyState();
   });
   uploadInputMultiJs.addEventListener("change", (e) => {
@@ -862,7 +920,7 @@
     updateMultiApplyState();
   });
   openMultiApplyBtn.addEventListener("click", () => {
-    const files = [pendingMultiPick.html, pendingMultiPick.css, pendingMultiPick.js].filter(Boolean);
+    const files = [pendingMultiPick.html, ...pendingMultiPick.css, pendingMultiPick.js].filter(Boolean);
     if (!files.length) return;
     loadMultipleFiles(files);
     setOpenMenuOpen(false);
@@ -1524,7 +1582,7 @@ ${jsBlock}</body>
     actions.className = "style-actions";
     const applyBtn = document.createElement("button");
     applyBtn.type = "button";
-    applyBtn.textContent = "body에 반영";
+    applyBtn.textContent = "BODY에 반영";
     applyBtn.addEventListener("click", () => applyEditedStylesToHtml(el));
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
@@ -3270,26 +3328,31 @@ ${jsBlock}</body>
   // 나눠 담는다. splitFullDocument로 다시 쪼개지 않고(이미 따로 나뉜 파일들이므로) 고른
   // 내용 그대로 옮겨 담기만 한다. 한 종류에 여러 개를 고르면 처음 것만 쓰고, 지원하지
   // 않는 파일은 건너뛴다.
+  // html/js는 문서·스크립트 하나씩만 있는 게 보통이라 여러 개를 고르면 처음 것만 쓰고
+  // 나머지는 건너뛰지만, css는 reset.css + style.css처럼 여러 파일로 나눠 관리하는 경우가
+  // 흔해서 css만은 고른 개수만큼 전부 모아서 순서대로 이어붙인다(각 파일 앞에 원래
+  // 파일명을 주석으로 남겨서 나중에 봐도 어디서 온 내용인지 알 수 있게 한다).
   async function loadMultipleFiles(files) {
     if (!files || !files.length) return;
-    let htmlFile = null, cssFile = null, jsFile = null;
+    let htmlFile = null, jsFile = null;
+    const cssFiles = [];
     let unsupported = 0;
     files.forEach((f) => {
       const kind = fileKind(f);
       if (kind === "html" && !htmlFile) htmlFile = f;
-      else if (kind === "css" && !cssFile) cssFile = f;
+      else if (kind === "css") cssFiles.push(f);
       else if (kind === "js" && !jsFile) jsFile = f;
       else if (!kind) unsupported++;
     });
-    if (!htmlFile && !cssFile && !jsFile) {
+    if (!htmlFile && !cssFiles.length && !jsFile) {
       showToast(`열 수 있는 파일이 없어요 · .html/.htm/.css/.js 파일만 지원합니다`);
       return;
     }
-    let htmlText = null, cssText = null, jsText = null;
+    let htmlText = null, cssTexts = null, jsText = null;
     try {
-      [htmlText, cssText, jsText] = await Promise.all([
+      [htmlText, cssTexts, jsText] = await Promise.all([
         htmlFile ? readFileAsText(htmlFile) : Promise.resolve(null),
-        cssFile ? readFileAsText(cssFile) : Promise.resolve(null),
+        cssFiles.length ? Promise.all(cssFiles.map(readFileAsText)) : Promise.resolve(null),
         jsFile ? readFileAsText(jsFile) : Promise.resolve(null),
       ]);
     } catch (e) {
@@ -3298,7 +3361,15 @@ ${jsBlock}</body>
     }
     const loaded = [];
     if (htmlText !== null) { htmlInput.value = htmlText; htmlMirror.invalidate(); historyFor(htmlInput).record(true); loaded.push("html"); }
-    if (cssText !== null) { cssInput.value = cssText; cssMirror.invalidate(); historyFor(cssInput).record(true); loaded.push("css"); }
+    if (cssTexts !== null) {
+      const cssText = cssFiles.length === 1
+        ? cssTexts[0]
+        : cssFiles.map((f, i) => `/* ==== ${f.name} ==== */\n${cssTexts[i]}`).join("\n\n");
+      cssInput.value = cssText;
+      cssMirror.invalidate();
+      historyFor(cssInput).record(true);
+      loaded.push(cssFiles.length > 1 ? `css(${cssFiles.length}개 파일 병합)` : "css");
+    }
     if (jsText !== null) { jsInput.value = jsText; jsMirror.invalidate(); historyFor(jsInput).record(true); loaded.push("js"); }
     switchTab("html");
     renderAllGutters();
@@ -4021,7 +4092,7 @@ ${bodyOut}
      ============================================================ */
   htmlInput.value = `<div class="box">
   <h2>안녕하세요 👋</h2>
-  <p>전체보기 탭에 완성된 HTML 문서를 붙여넣으면 body/CSS/JS 탭으로 자동 분리됩니다.</p>
+  <p>전체보기 탭에 완성된 HTML 문서를 붙여넣으면 BODY/CSS/JS 탭으로 자동 분리됩니다.</p>
   <button class="btn-demo">버튼 예시</button>
 </div>`;
   cssInput.value = `.box { font-family: sans-serif; padding: 16px; border: 1px solid #ddd; border-radius: 10px; max-width: 420px; }
